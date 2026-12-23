@@ -78,6 +78,9 @@ export const RESEND_COOLDOWN_MS = 15 * 60 * 1_000;
 /** Maximum JSON body size for API requests (8 KB). */
 export const MAX_BODY_BYTES = 8_192;
 
+/** Longest subscriber name accepted at signup. */
+export const MAX_NAME_LENGTH = 100;
+
 /** Maximum wall-clock time allowed to read one request body. */
 export const BODY_READ_TIMEOUT_MS = 5_000;
 
@@ -894,13 +897,14 @@ export async function unsubscribeSubscriber(
 export async function sendConfirmationEmail(
   bindings: NewsletterEnv,
   to: string,
-  name: string | null,
   confirmToken: string,
   origin: string,
   senderAddress: string,
 ): Promise<void> {
   const confirmUrl = `${origin}/newsletter/confirm#token=${encodeURIComponent(confirmToken)}`;
-  const greeting = name ? `Hi ${name},` : "Hi there,";
+  // The address is unverified here, so never include text the submitter typed:
+  // it would let anyone send a stranger a message from this domain.
+  const greeting = "Hi there,";
 
   const textBody = [
     greeting,
@@ -924,7 +928,7 @@ export async function sendConfirmationEmail(
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
 <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; padding: 24px; max-width: 480px; margin: 0 auto;">
-  <p style="font-size: 16px; line-height: 1.5;">${greeting.replace(/</g, "&lt;")}</p>
+  <p style="font-size: 16px; line-height: 1.5;">${greeting}</p>
   <p style="font-size: 16px; line-height: 1.5;">Thanks for subscribing to the newsletter!</p>
   <p style="font-size: 16px; line-height: 1.5;">
     <a href="${confirmUrl.replace(/&/g, "&amp;")}"
