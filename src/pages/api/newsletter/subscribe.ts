@@ -18,6 +18,7 @@ import {
   acceptedResponse,
   readJSONBody,
   rateLimitKey,
+  MAX_NAME_LENGTH,
 } from "../../../lib/newsletter";
 
 /**
@@ -118,6 +119,9 @@ export async function POST(context: APIContext): Promise<Response> {
     typeof nameRaw === "string" && nameRaw.length > 0
       ? nameRaw.trim()
       : null;
+  if (name && name.length > MAX_NAME_LENGTH) {
+    return badRequestResponse("Name is too long");
+  }
 
   // -----------------------------------------------------------------------
   // 5. Verify Turnstile (fail-closed)
@@ -156,7 +160,6 @@ export async function POST(context: APIContext): Promise<Response> {
       await sendConfirmationEmail(
         bindings,
         result.email,
-        result.name,
         result.confirmToken,
         siteConfig.url,
         siteConfig.newsletter.senderAddress,

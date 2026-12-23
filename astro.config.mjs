@@ -7,6 +7,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
 import emdash from "emdash/astro";
 import { d1, r2 } from "@emdash-cms/cloudflare";
+import { commentReview } from "./src/plugins/comment-review.ts";
 import { siteConfig } from "./src/site.config.ts";
 
 // https://astro.build/config
@@ -32,6 +33,7 @@ export default defineConfig({
       // experimental: await a read before a write that must not affect it.
       database: d1({ binding: "DB", session: "auto", coalesce: true }),
       storage: r2({ binding: "MEDIA" }),
+      plugins: [commentReview()],
     }),
   ],
   markdown: {

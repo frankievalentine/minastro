@@ -20,7 +20,6 @@ function captureLogs() {
 test("confirmation delivery observability is structured and excludes sensitive values", async () => {
   const logs = captureLogs();
   const email = "person@example.test";
-  const name = "Private Name";
   const token = "private-confirmation-token";
   try {
     await sendConfirmationEmail(
@@ -30,7 +29,6 @@ test("confirmation delivery observability is structured and excludes sensitive v
         },
       } as never,
       email,
-      name,
       token,
       "https://example.test",
       "newsletter@example.test",
@@ -46,7 +44,7 @@ test("confirmation delivery observability is structured and excludes sensitive v
     operation: "confirmation",
     state: "accepted",
   });
-  for (const sensitiveValue of [email, name, token, "newsletter/confirm", "Confirm your newsletter subscription"]) {
+  for (const sensitiveValue of [email, token, "newsletter/confirm", "Confirm your newsletter subscription"]) {
     expect(line).not.toContain(sensitiveValue);
   }
 });
@@ -66,7 +64,6 @@ test("failed confirmation observability records only a stable error class", asyn
           },
         } as never,
         "person@example.test",
-        "Private Name",
         "private-confirmation-token",
         "https://example.test",
         "newsletter@example.test",
