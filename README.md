@@ -1,10 +1,14 @@
 # minastro
 
+<a href="https://minastro.pages.dev">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/minastro-dark.webp">
   <source media="(prefers-color-scheme: light)" srcset="images/minastro-light.webp">
-  <img alt="Minastro personal-site homepage with navigation, writing, and project sections" src="images/minastro-light.webp">
+  <img alt="The minastro interactive preview, with sidebar navigation, feature cards, and a button to edit the page" src="images/minastro-light.webp">
 </picture>
+</a>
+
+**[Try the interactive preview](https://minastro.pages.dev)**: edit pages, publish posts, and review comments in your browser. Nothing is saved, and the editor is a simplified version of the EmDash admin. To use the real one, follow the [quick start](#quick-start).
 
 A personal-site theme built with Astro and [EmDash](https://emdashcms.com), running server-side on Cloudflare Workers. EmDash is a Git-free CMS that stores your content in Cloudflare D1 and media in R2, so posts, projects, pages, and settings are all authored from the built-in admin at `/_emdash/admin`. Out of the box you get a blog, a project portfolio, CMS-managed pages, search, RSS, comments, per-entry SEO controls, and an optional newsletter.
 
@@ -19,7 +23,7 @@ bun install
 bun run cf:dev
 ```
 
-`create-astro` copies the theme into a new standalone site project that you own and edit, separate from the upstream theme source. `npx create-astro@latest my-site --template github:frankievalentine/minastro --no-ai` works the same way if you prefer npm. Keep `--no-ai`: it keeps Minastro's own `AGENTS.md` and bundled skill guidance instead of letting `create-astro` overwrite them with its generic AI stub.
+`create-astro` copies the theme into a new standalone site project that you own and edit, separate from the upstream theme source. `npx create-astro@latest my-site --template github:frankievalentine/minastro --no-ai` works the same way if you prefer npm. Keep `--no-ai`: it keeps minastro's own `AGENTS.md` and bundled skill guidance instead of letting `create-astro` overwrite them with its generic AI stub.
 
 `bun run cf:dev` builds the site, runs the Worker locally on `http://localhost:8787` with simulated D1/R2/KV bindings, and opens the authorized setup page for you (clipboard fallback). Its temporary local credential stays valid until the local Worker restarts. There is nothing to configure first: no Cloudflare account, no domain, and no secrets.
 
@@ -108,7 +112,7 @@ The newsletter page is visible by default, but signup stays disabled until you o
 Optional. Open a coding agent in your scaffolded site directory and paste this:
 
 ```text
-Set up my Minastro site from this scaffold. Read AGENTS.md first, then the bundled
+Set up my minastro site from this scaffold. Read AGENTS.md first, then the bundled
 EmDash skill at .agents/skills/building-emdash-site/SKILL.md. Work inside this
 scaffolded project only; never edit or push to the upstream theme source.
 Run bun install, bun run check, bun run seed:validate, and bun run build locally.
