@@ -40,8 +40,8 @@ domain.
 ### Bundled skills (primary)
 
 EmDash ships official agent skills from `emdash-cms/skills`, bundled into this
-template under `.agents/skills/` and refreshed by the EmDash updater alongside
-the installed release (`emdash` 1.3.1 in `package.json`). `skills-lock.json`
+theme under `.agents/skills/` and refreshed by the EmDash updater alongside
+the installed release (`emdash` 1.8.0 in `package.json`). `skills-lock.json`
 records each skill's source and content hash. The primary reference for EmDash
 work here is `.agents/skills/building-emdash-site/SKILL.md`: read it before
 editing queries, seeds, Portable Text rendering, menus, taxonomies, widgets, or
@@ -57,7 +57,7 @@ Read `SKILL.md` first, then the reference it points to for the task at hand:
 - `.agents/skills/building-emdash-site/references/site-features.md` — settings, navigation, taxonomies, widgets, search, SEO, comments
 
 The skill describes generic EmDash projects. Where it differs from this
-template, follow this repository's conventions and commands:
+theme, follow this repository's conventions and commands:
 
 - Seed path is `.emdash/seed.json` (declared via the `emdash.seed` field in `package.json`), not `seed/seed.json`.
 - Regenerate collection types with `bun run types:generate`; it derives `.emdash/types.ts` and `.emdash/schema.json` from the seed offline.
@@ -233,7 +233,9 @@ different WebAuthn origin from the custom domain and must not receive the
 production passkey. On the first wizard screen, the sample-content choice is
 the operator's: both including and clearing **Include sample content
 (recommended for new sites)** are supported; schema, settings, and navigation
-are applied either way.
+are applied either way. A newly set-up site starts in staging: every page
+carries `noindex` until an administrator selects **Go live** in **Settings >
+General > Site Status**. Going live is the operator's explicit call.
 
 ## Architecture
 
@@ -241,7 +243,7 @@ Astro 7 runs server-side on Cloudflare Workers. EmDash is the sole source of run
 
 On an empty database, EmDash applies core migrations and the bundled `.emdash/seed.json` automatically. The first request redirects to `/_emdash/admin/setup`; after the one-time setup wizard, the seed provides the schema, initial settings/menu, sample posts/projects, and a CMS-managed Pages collection. Changed seeds do not mutate existing sites.
 
-CMS-backed posts, projects, root Pages, RSS, layout navigation, and search query EmDash. The newsletter UI is the only static template exception. Do not add local-content fallbacks for CMS routes: CMS errors must remain visible. The admin is at `/_emdash/admin`; search uses `/_emdash/api/search`. `/robots.txt` and `/sitemap.xml` are owned by the EmDash runtime: do not add static or custom replacements. Do not assume custom collections are automatically included in the sitemap without verifying the installed EmDash runtime.
+CMS-backed posts, projects, root Pages, RSS, layout navigation, and search query EmDash. The newsletter UI is the only static theme exception. Do not add local-content fallbacks for CMS routes: CMS errors must remain visible. The admin is at `/_emdash/admin`; search uses `/_emdash/api/search`. `/robots.txt` and `/sitemap.xml` are owned by the EmDash runtime: do not add static or custom replacements. Do not assume custom collections are automatically included in the sitemap without verifying the installed EmDash runtime.
 
 Collection typing comes from generated artifacts: `.emdash/types.ts` (interfaces) and `.emdash/schema.json` (schema snapshot) are committed defaults describing the seeded model so fresh clones type-check. They are derived deterministically from the declared `.emdash/seed.json` without a running server: after any content-model change, edit the seed and run `bun run types:generate`, then commit both regenerated files. The generator reuses EmDash's own type-generation code, so its output matches what `emdash types` would emit for a database seeded with that file. `src/emdash-types.d.ts` only maps slugs to the generated interfaces via `EmDashCollections`; never hand-maintain field definitions there or duplicate the model elsewhere.
 
@@ -249,7 +251,7 @@ Collection typing comes from generated artifacts: `.emdash/types.ts` (interfaces
 
 `src/layouts/Layout.astro` builds an EmDash public page context and renders `<EmDashHead>`, `<EmDashBodyStart>`, and `<EmDashBodyEnd>`. EmDash owns the description, canonical, Open Graph, Twitter, JSON-LD, site verification, and CMS favicon tags; do not hand-write them in the layout. Content routes pass `content={{ collection, id: entry.data.id, slug }}` (the database ID, not `entry.id`) so EmDash overlays the entry's SEO panel values, and use `getSeoMeta(entry).title` for `<title>`, which the head components cannot set. Posts also pass `type="article"` with publish and update times, and posts and projects pass their featured image as the `og:image` fallback.
 
-Rich text is Portable Text; the editor supports headings; bold, italic, underline, and strikethrough marks; links; lists; blockquotes; code blocks; images; video, iframe, and HTML blocks (new HTML blocks render in a sandboxed iframe). Minastro overrides only `_type: "code"` block rendering with its server-side Shiki `src/components/CodeBlock.astro` — a template-level override, not an EmDash-native integration. All other built-in Portable Text components are rendered by the EmDash renderer unless locally overridden.
+Rich text is Portable Text; the editor supports headings; bold, italic, underline, and strikethrough marks; links; lists; blockquotes; code blocks; images; video, iframe, and HTML blocks (new HTML blocks render in a sandboxed iframe). Minastro overrides only `_type: "code"` block rendering with its server-side Shiki `src/components/CodeBlock.astro` — a theme-level override, not an EmDash-native integration. All other built-in Portable Text components are rendered by the EmDash renderer unless locally overridden.
 
 All CMS Pages currently share the presentation in `src/pages/[slug].astro`. Per-page layouts are not auto-discovered: supporting distinct layouts would require an explicit field-to-layout mapping added to that route.
 

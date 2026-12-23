@@ -19,7 +19,7 @@ bun install
 bun run cf:dev
 ```
 
-`create-astro` copies the theme into a new standalone site project that you own and edit, separate from the upstream template source. `npx create-astro@latest my-site --template github:frankievalentine/minastro --no-ai` works the same way if you prefer npm. Keep `--no-ai`: it keeps Minastro's own `AGENTS.md` and bundled skill guidance instead of letting `create-astro` overwrite them with its generic AI stub.
+`create-astro` copies the theme into a new standalone site project that you own and edit, separate from the upstream theme source. `npx create-astro@latest my-site --template github:frankievalentine/minastro --no-ai` works the same way if you prefer npm. Keep `--no-ai`: it keeps Minastro's own `AGENTS.md` and bundled skill guidance instead of letting `create-astro` overwrite them with its generic AI stub.
 
 `bun run cf:dev` builds the site, runs the Worker locally on `http://localhost:8787` with simulated D1/R2/KV bindings, and opens the authorized setup page for you (clipboard fallback). Its temporary local credential stays valid until the local Worker restarts. There is nothing to configure first: no Cloudflare account, no domain, and no secrets.
 
@@ -33,6 +33,8 @@ bun run cf:dev
 ## Make the site yours
 
 Content is edited in the admin. Sign in at `/_emdash/admin` to write posts and projects, add pages, and manage tags, comments, and site settings. Site identity (title, tagline, logo) and the primary navigation are owned by the CMS, not by the repository, so they are changed there. SEO is too: set a title, description, social image, canonical URL, or noindex on each post, project, and page in its SEO panel, and site-wide defaults (default social image, search engine verification, AI training opt-out) under **Settings > SEO**.
+
+Every visitor comment waits for review, even when its email address already has an approved comment, because those addresses are not verified. `src/plugins/comment-review.ts` enforces this, so the `first_time` moderation setting behaves like reviewing all comments. Remove the plugin from `astro.config.mjs` to go back to EmDash's default.
 
 The repository holds the rest:
 
@@ -85,6 +87,8 @@ Have ready: a Cloudflare account you can sign in to, a final HTTPS hostname (`ht
    bunx wrangler secret delete EMDASH_BOOTSTRAP_SECRET --name <worker-name>
    ```
 
+   A new site starts in staging, which hides it from search engines but not from visitors. When your content is ready, select **Go live** in **Settings > General > Site Status**.
+
    Later deploys are `bun run cf:deploy`, which rebuilds the Astro SSR output before Wrangler runs. Never deploy with a bare `wrangler deploy`; it skips that build.
 
 ### Updating EmDash
@@ -106,7 +110,7 @@ Optional. Open a coding agent in your scaffolded site directory and paste this:
 ```text
 Set up my Minastro site from this scaffold. Read AGENTS.md first, then the bundled
 EmDash skill at .agents/skills/building-emdash-site/SKILL.md. Work inside this
-scaffolded project only; never edit or push to the upstream template source.
+scaffolded project only; never edit or push to the upstream theme source.
 Run bun install, bun run check, bun run seed:validate, and bun run build locally.
 Keep src/site.config.ts at its local default until I give you a production
 hostname, and do not create Cloudflare resources, secrets, or deployments without
@@ -139,3 +143,16 @@ Test suites: `bun run test:setup` for resumable provisioning and `bun run test:n
 - [docs/newsletter.md](docs/newsletter.md) — newsletter architecture and operations.
 - [docs/analytics.md](docs/analytics.md) — Cloudflare Web Analytics or a custom provider.
 - [AGENTS.md](AGENTS.md) — provisioning requirements, architecture, and agent guidance.
+
+## More from me
+
+I build open source tools for running your own stack and working with coding agents.
+
+- [Deku](https://github.com/frankievalentine/deku): a lightweight self-hosted PaaS for your own server.
+- [Runyard](https://github.com/frankievalentine/runyard): a self-hosted dashboard for your CI runners.
+- [Powerhouse](https://github.com/frankievalentine/powerhouse): your team's own fleet of AI agents on Cloudflare Workers.
+- [Scrollback](https://github.com/frankievalentine/Scrollback): your coding-agent sessions in one place, with summaries.
+
+## License
+
+[MIT](LICENSE). The bundled EmDash skills and the interface icons keep their own licenses, listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

@@ -57,7 +57,7 @@ export async function GET(context: APIContext) {
         title: post.data.title,
         description: post.data.description,
         pubDate: publishedAt,
-        link: `/posts/${encodeURIComponent(post.id)}/`,
+        link: `/posts/${encodeURIComponent(post.id)}`,
       }];
     });
 
@@ -66,6 +66,7 @@ export async function GET(context: APIContext) {
     description: rssDescription,
     site: context.site,
     items,
+    trailingSlash: false,
     customData: "<language>en-us</language>",
   });
 }

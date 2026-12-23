@@ -269,6 +269,10 @@ screen, choose whether to include sample content - both including and clearing
 settings, and navigation are applied either way. Register your production
 passkey there, then upload your logo in `/_emdash/admin`.
 
+A new site starts in staging: every page carries `noindex` and the admin header
+shows a **Staging** badge, but visitors can still open every page. When the
+content is ready, select **Go live** in **Settings > General > Site Status**.
+
 If neither browser nor clipboard handoff works, setup does not print the URL:
 use your saved secret for an operator-controlled direct handoff and rerun setup.
 

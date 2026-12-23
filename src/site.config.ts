@@ -45,18 +45,18 @@ export const siteConfig: SiteConfig = {
   roles: ["Software Engineer", "Open Source", "Builder"],
   bio: "I'm a software engineer who loves building things on the web. I write about what I'm learning, projects I'm working on, and ideas worth sharing.",
   social: {
-    github: "https://github.com/yourusername",
-    twitter: "https://x.com/yourusername",
-    email: "hello@your-domain.com",
+    github: "https://github.com",
+    twitter: "https://x.com",
+    email: "hello@example.com",
   },
   newsletter: {
     enabled: false,
     description:
       "Occasional notes on engineering, projects, and ideas. No spam.",
-    senderAddress: "newsletter@your-domain.com",
+    senderAddress: "newsletter@example.com",
     turnstileSiteKey: "",
     consentVersion: "1.0",
-    expectedHostname: "your-domain.com",
+    expectedHostname: "example.com",
   },
   // Optional custom analytics script for non-Cloudflare providers. Cloudflare
   // Web Analytics needs nothing here: enable it in the Cloudflare dashboard and

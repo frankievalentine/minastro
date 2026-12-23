@@ -172,8 +172,9 @@
         if (!href) return "";
         const title = escapeHtml(result.title || "Untitled result");
         const collection = escapeHtml(result.collection);
+        // EmDash escapes the snippet and adds only <mark> around the matches.
         const snippet = result.snippet
-          ? `<span class="mt-1 line-clamp-2 text-xs text-muted-foreground">${escapeHtml(result.snippet)}</span>`
+          ? `<span class="mt-1 line-clamp-2 text-xs text-muted-foreground">${result.snippet}</span>`
           : "";
         return `<li><a href="${href}" class="block w-full rounded-sm px-3 py-2.5 outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground">
             <span class="block truncate text-sm font-medium">${title}</span>

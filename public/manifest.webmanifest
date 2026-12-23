@@ -1,7 +1,7 @@
 {
   "name": "minastro",
   "short_name": "minastro",
-  "description": "A minimal Astro personal site template.",
+  "description": "A minimal EmDash personal-site theme.",
   "icons": [
     {
       "src": "/192x192.png",

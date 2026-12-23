@@ -157,7 +157,7 @@ prerequisite for versioning, and setup verifies the deployment exists remotely
 before continuing.
 
 It then builds the real Astro output, uploads the prepared version against
-`dist/server/wrangler.json` rather than the root template config, adds secrets
+`dist/server/wrangler.json` rather than the root `wrangler.jsonc`, adds secrets
 through `wrangler versions secret put`, applies and verifies migrations, and
 finally deploys exactly that prepared version at 100% traffic. It then runs the
 separate interactive `wrangler triggers deploy` phase for the reconciled custom
@@ -222,15 +222,22 @@ saved secret for an operator-controlled direct handoff and rerun setup.
 
 ## 1. Backups before upgrades
 
-### 1a. Remote D1 export (required before every upgrade/migration)
+### 1a. D1 recovery point (required before every upgrade/migration)
+
+A plain `wrangler d1 export` fails on this theme: search is enabled for posts
+and projects, and D1 cannot export databases with full-text search tables.
+Record a Time Travel bookmark instead, and keep the full output with the
+deployment:
 
 ```sh
-mkdir -p backups/d1
-bunx wrangler d1 export <D1_DATABASE_NAME> --remote --output backups/d1/<D1_DATABASE_NAME>-$(date +%Y%m%d-%H%M%S).sql
+bunx wrangler d1 time-travel info <D1_DATABASE_NAME>
 ```
 
-Verify the export is non-empty and record its timestamp; this file is the
-rollback anchor for any schema or content change.
+This bookmark is the rollback anchor for any schema or content change.
+Bookmarks expire after 7 days on the Workers Free plan and 30 days on the
+Workers Paid plan. For a copy that lasts longer, also create the four-file dump
+described in EmDash's
+[offsite D1 dump guide](https://docs.emdashcms.com/guides/backups/#create-an-offsite-d1-dump).
 
 ### 1b. R2 backup via rclone
 
@@ -251,13 +258,17 @@ Keep at least one pre-upgrade snapshot; never treat the live bucket as the only 
 
 ## 2. Restore and rollback constraints
 
-- D1 exports restore via import into a **new** database, then re-binding:
-  there is no in-place point-in-time restore from a SQL export. Restoring means
-  creating `<D1_DATABASE_NAME>-restore`, importing the export, updating
-  `database_id` in `wrangler.jsonc`, and redeploying.
+- To roll back with Time Travel, stop writes to the site, then run
+  `bunx wrangler d1 time-travel restore <D1_DATABASE_NAME> --bookmark="<bookmark>"`.
+  It overwrites the database in place. Save the previous bookmark it prints, so
+  you can undo the restore.
+- D1 dumps restore via import into a **new** database, then re-binding. Restoring
+  means creating `<D1_DATABASE_NAME>-restore`, importing the four files in the
+  order EmDash's guide gives, updating `database_id` in `wrangler.jsonc`, and
+  redeploying. Never import a dump into the live database.
 - EmDash core migrations are forward-only in practice: do not attempt to
   downgrade the Worker against a newer schema. Roll back code **and** data
-  together using the pre-upgrade export from §1a.
+  together using the recovery point from §1a.
 - Changed `.emdash/seed.json` values do not mutate existing sites; seeds only
   initialize empty databases. Fixing bad CMS content is a data operation, not a
   redeploy.
@@ -308,7 +319,10 @@ final canonical hostname:
 3. Register the production passkey only on `<HOSTNAME>`. Never register it on a
    `*.workers.dev` origin — WebAuthn credentials are origin-bound and will not
    transfer.
-4. After the first administrator is initialized, remove the bootstrap secret:
+4. When the content is ready for search engines, select **Go live** in
+   **Settings > General > Site Status**. A new site starts in staging, where
+   every page carries `noindex`.
+5. After the first administrator is initialized, remove the bootstrap secret:
 
    ```sh
    npx wrangler secret delete EMDASH_BOOTSTRAP_SECRET --name <WORKER_NAME>

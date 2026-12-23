@@ -217,7 +217,7 @@ class FakeRuntime implements SetupRuntime {
     }
     if (options.coreConfigured && !options.site) site = site.replace('url: "http://localhost:8787"', 'url: "https://example.test"');
     if (options.newsletterConfigured && !options.site) {
-      site = site.replace("enabled: false", "enabled: true").replace('senderAddress: "newsletter@your-domain.com"', 'senderAddress: "newsletter@example.test"').replace('expectedHostname: "your-domain.com"', 'expectedHostname: "example.test"').replace('turnstileSiteKey: ""', 'turnstileSiteKey: "site-key"');
+      site = site.replace("enabled: false", "enabled: true").replace('senderAddress: "newsletter@example.com"', 'senderAddress: "newsletter@example.test"').replace('expectedHostname: "example.com"', 'expectedHostname: "example.test"').replace('turnstileSiteKey: ""', 'turnstileSiteKey: "site-key"');
     }
     this.fs.files.set(join(ROOT, "wrangler.jsonc"), config);
     this.fs.files.set(join(ROOT, "src/site.config.ts"), site);
@@ -871,8 +871,8 @@ describe("full resumable provisioning sequences", () => {
     const site = actualSiteConfig
       .replace('url: "http://localhost:8787"', 'url: "https://example.test"')
       .replace('enabled: false', 'enabled: true')
-      .replace('senderAddress: "newsletter@your-domain.com"', 'senderAddress: "newsletter@example.test"')
-      .replace('expectedHostname: "your-domain.com"', 'expectedHostname: "example.test"')
+      .replace('senderAddress: "newsletter@example.com"', 'senderAddress: "newsletter@example.test"')
+      .replace('expectedHostname: "example.com"', 'expectedHostname: "example.test"')
       .replace('turnstileSiteKey: ""', 'turnstileSiteKey: "site-key"');
     const runtime = new FakeRuntime({ config, site, coreConfigured: true, newsletterConfigured: true, resendConfigured: true, databaseEstablished: true, failDeployment: 1 })
       .answer("y", "y", "y", "y", "y", "y", "y", "n");
@@ -903,8 +903,8 @@ describe("full resumable provisioning sequences", () => {
     const site = actualSiteConfig
       .replace('url: "http://localhost:8787"', 'url: "https://example.test"')
       .replace("enabled: false", "enabled: true")
-      .replace('senderAddress: "newsletter@your-domain.com"', 'senderAddress: "newsletter@example.test"')
-      .replace('expectedHostname: "your-domain.com"', 'expectedHostname: "example.test"')
+      .replace('senderAddress: "newsletter@example.com"', 'senderAddress: "newsletter@example.test"')
+      .replace('expectedHostname: "example.com"', 'expectedHostname: "example.test"')
       .replace('turnstileSiteKey: ""', 'turnstileSiteKey: "site-key"');
     const runtime = new FakeRuntime({ config, site, coreConfigured: true, newsletterConfigured: true, resendConfigured: true, databaseEstablished: true, failTriggers: 1 })
       .answer("y", "y", "y", "y", "y", "y", "y", "y", "y", "y", "y");

@@ -167,8 +167,9 @@ const {
 const title = pageTitle ?? siteName;
 const description = pageDescription ?? cmsTagline ?? "";
 
+const titleSeparator = cmsSettings?.seo?.titleSeparator || " • ";
 const siteTitle =
-  title === siteName ? title : `${title} • ${siteName}`;
+  title === siteName ? title : `${title}${titleSeparator}${siteName}`;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
 // EmDashHead renders description, canonical, Open Graph, Twitter, JSON-LD,
@@ -267,10 +268,10 @@ const avatarInitial = siteName.charAt(0).toUpperCase();
           const storedTheme =
             localStorage.getItem("themeMode") ?? localStorage.getItem("theme");
           const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-          document.documentElement.classList.toggle(
-            "dark",
-            storedTheme === "dark" || (storedTheme !== "light" && prefersDark),
-          );
+          const isDark = storedTheme === "dark" || (storedTheme !== "light" && prefersDark);
+          document.documentElement.classList.toggle("dark", isDark);
+          // EmDash needs the light class to show light images on a dark system.
+          document.documentElement.classList.toggle("light", !isDark);
         } catch {
           document.documentElement.classList.toggle(
             "dark",
@@ -594,9 +595,9 @@ const avatarInitial = siteName.charAt(0).toUpperCase();
       // class; astro:before-swap lets us patch it before it hits the DOM.
       document.addEventListener("astro:before-swap", (e) => {
         const isDark = document.documentElement.classList.contains("dark");
-        (
-          e as TransitionBeforeSwapEvent
-        ).newDocument.documentElement.classList.toggle("dark", isDark);
+        const newRoot = (e as TransitionBeforeSwapEvent).newDocument.documentElement;
+        newRoot.classList.toggle("dark", isDark);
+        newRoot.classList.toggle("light", !isDark);
         unlockScroll();
         document.getElementById("page-shell")?.removeAttribute("inert");
       });
@@ -658,6 +659,7 @@ const avatarInitial = siteName.charAt(0).toUpperCase();
         const themeToggle = document.getElementById("theme-toggle");
         if (!themeToggle) return;
         const isDark = document.documentElement.classList.contains("dark");
+        document.documentElement.classList.toggle("light", !isDark);
         themeToggle.setAttribute(
           "aria-label",
           isDark ? "Switch to light mode" : "Switch to dark mode",

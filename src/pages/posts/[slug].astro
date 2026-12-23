@@ -7,6 +7,7 @@ import { CommentForm, Comments } from "emdash/ui/comments";
 import BackToTop from "../../components/ui/BackToTop.astro";
 import CodeBlock from "../../components/CodeBlock.astro";
 import Layout from "../../layouts/Layout.astro";
+import { siteConfig } from "../../site.config";
 import { formatDate, imageFieldUrl, readingTime } from "../../utils";
 
 const slug = decodeSlug(Astro.params.slug);
@@ -58,6 +59,9 @@ const timezone =
   typeof cmsSettings.timezone === "string" ? cmsSettings.timezone : undefined;
 const commentsEnabled = postsCollection?.commentsEnabled ?? false;
 const showComments = commentsEnabled && entry.data.status === "published";
+// EmDash rejects comments without a Turnstile token once TURNSTILE_SECRET_KEY is
+// set, which newsletter setup does, so the form needs the matching site key.
+const turnstileSiteKey = siteConfig.newsletter.turnstileSiteKey || undefined;
 const portableTextContent = entry.data.content;
 const contentRaw = extractPlainText(portableTextContent);
 const postData: PostData = {
@@ -183,19 +187,16 @@ const seo = getSeoMeta(entry);
 
           <div class="mt-8 rounded-lg border border-border bg-card p-5 sm:p-6">
             <h3 class="text-base font-semibold tracking-tight">Leave a comment</h3>
-            {postsCollection?.commentsModeration === "first_time" ? (
+            {postsCollection?.commentsModeration !== "none" && (
               <p class="mt-1 text-sm leading-relaxed text-muted-foreground">
-                Your first comment may need approval before it appears.
+                Comments are reviewed before they appear.
               </p>
-            ) : postsCollection?.commentsModeration === "all" ? (
-              <p class="mt-1 text-sm leading-relaxed text-muted-foreground">
-                Comments may need approval before they appear.
-              </p>
-            ) : null}
+            )}
             <CommentForm
               collection="posts"
               contentId={entry.data.id}
               class="post-comment-form mt-5"
+              turnstileSiteKey={turnstileSiteKey}
             />
           </div>
         </section>
@@ -231,6 +232,25 @@ const seo = getSeoMeta(entry);
   <BackToTop />
 </Layout>
 
+<script>
+  type Turnstile = { render: (container: HTMLElement, options: { sitekey: string }) => string };
+  document.addEventListener("astro:page-load", () => {
+    const form = document.querySelector<HTMLFormElement>(".post-comment-form");
+    if (!form) return;
+    // EmDash submits the form itself. Without this, Astro's router submits it
+    // too, which puts the comment in the URL and hides the status message.
+    form.dataset.astroReload = "";
+
+    // Turnstile renders its widgets once, when its script loads. Posts opened
+    // through client-side navigation need theirs rendered here.
+    const turnstile = (window as Window & { turnstile?: Turnstile }).turnstile;
+    const widget = form.querySelector<HTMLElement>(".cf-turnstile");
+    if (turnstile && widget && !widget.hasChildNodes()) {
+      turnstile.render(widget, { sitekey: widget.dataset.sitekey ?? "" });
+    }
+  });
+</script>
+
 <style is:global>
   @reference "../../styles/global.css";
 
@@ -259,10 +279,12 @@ const seo = getSeoMeta(entry);
     @apply border-l-2 border-border pl-4 italic text-muted-foreground;
   }
 
-  .post-comments-list {
+  /* The extra class outranks the defaults EmDash sets on the same element. */
+  .post-comments-list.ec-comments.ec-comments {
     --ec-comment-gap: 1.5rem;
     --ec-comment-indent: 1.5rem;
-    --ec-comment-border: 1px solid var(--border);
+    --ec-comment-border-color: var(--border);
+    --ec-comment-border-color-dark: var(--border);
   }
   .post-comments-list .ec-comments-heading {
     @apply mb-5 text-sm font-medium text-foreground;
@@ -287,7 +309,7 @@ const seo = getSeoMeta(entry);
     @apply text-muted-foreground;
   }
 
-  .post-comment-form {
+  .post-comment-form.ec-comment-form.ec-comment-form {
     --ec-form-gap: 0.875rem;
     --ec-form-bg: var(--background);
     --ec-form-border: var(--border);
@@ -295,8 +317,11 @@ const seo = getSeoMeta(entry);
     --ec-form-user-bg: var(--muted);
     --ec-form-user-bg-dark: var(--muted);
     --ec-form-user-border: var(--border);
+    --ec-form-user-border-dark: var(--border);
     --ec-form-submit-bg: var(--foreground);
     --ec-form-submit-color: var(--background);
+    --ec-form-submit-bg-dark: var(--foreground);
+    --ec-form-submit-color-dark: var(--background);
     --ec-form-success-color: var(--foreground);
     --ec-form-error-color: var(--destructive);
   }
@@ -334,8 +359,16 @@ const seo = getSeoMeta(entry);
     @apply text-sm leading-relaxed;
   }
 
+  /* EmDash sets fixed dark colors on the fields themselves. */
+  :root.dark .post-comment-form.ec-comment-form .ec-comment-form-field input,
+  :root.dark .post-comment-form.ec-comment-form .ec-comment-form-field textarea {
+    --ec-form-bg: var(--background);
+    --ec-form-border: var(--border);
+    --ec-form-color: var(--foreground);
+  }
+
   @media (max-width: 30rem) {
-    .post-comments-list {
+    .post-comments-list.ec-comments.ec-comments {
       --ec-comment-indent: 1rem;
     }
   }
