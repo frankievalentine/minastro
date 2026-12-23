@@ -43,10 +43,10 @@ on Cloudflare D1 (for storage) and Cloudflare Email Sending (for delivery).
 newsletter: {
   enabled: false,              // set to true when ready
   description: "Occasional notes on engineering, projects, and ideas. No spam.", // Fallback when the CMS newsletter_page record is absent.
-  senderAddress: "newsletter@your-domain.com",  // any address at your onboarded Email Sending domain
+  senderAddress: "newsletter@example.com",  // any address at your onboarded Email Sending domain
   turnstileSiteKey: "",        // public Turnstile site key (written here by setup)
   consentVersion: "1.0",       // bump when privacy policy changes
-  expectedHostname: "your-domain.com",  // must match Turnstile widget domain
+  expectedHostname: "example.com",  // must match Turnstile widget domain
 }
 ```
 
@@ -55,7 +55,7 @@ newsletter: {
 | `enabled` | Master toggle. When `false`, the public page shows a disabled setup state and subscription requests remain unavailable. |
 | `description` | Shown below the subscribe form to set expectations. |
 | `senderAddress` | Sender address for transactional emails. It must belong to your onboarded Email Sending domain; no separate per-address verification is required. Setup writes it into the `send_email` binding's `allowed_sender_addresses` automatically. |
-| `turnstileSiteKey` | Public Turnstile site key rendered in the widget. **Required when newsletter is enabled.** |
+| `turnstileSiteKey` | Public Turnstile site key rendered in the widget. **Required when newsletter is enabled.** Post comment forms use it too, because EmDash checks comments with the same Turnstile secret. |
 | `consentVersion` | Semver string identifying the consent version the subscriber agreed to. Increment when your privacy policy changes. Existing subscribers retain the version they agreed to. |
 | `expectedHostname` | The hostname Turnstile validates against. Must match the domain where the widget is rendered. |
 
@@ -541,17 +541,17 @@ bunx wrangler secret put NEWSLETTER_ADMIN_TOKEN --name <WORKER_NAME>
 bunx wrangler secret put RESEND_API_KEY --name <WORKER_NAME>
 
 # Request an approved cross-system erasure through the operator endpoint
-NEWSLETTER_OPERATOR_URL=https://your-domain.com \
+NEWSLETTER_OPERATOR_URL=https://example.com \
 NEWSLETTER_ADMIN_TOKEN=<NEWSLETTER_ADMIN_TOKEN> \
 bun run newsletter:erase -- <subscriber-id>
 
 # Explicitly approve a verified local-only deployment (never used Resend)
-NEWSLETTER_OPERATOR_URL=https://your-domain.com \
+NEWSLETTER_OPERATOR_URL=https://example.com \
 NEWSLETTER_ADMIN_TOKEN=<NEWSLETTER_ADMIN_TOKEN> \
 bun run newsletter:erase -- --local-only <subscriber-id>
 
 # Rebind one quarantined job after verifying the same intended Resend account
-NEWSLETTER_OPERATOR_URL=https://your-domain.com \
+NEWSLETTER_OPERATOR_URL=https://example.com \
 NEWSLETTER_ADMIN_TOKEN=<NEWSLETTER_ADMIN_TOKEN> \
 bun run newsletter:erase -- --rebind <subscriber-id>
 
@@ -566,7 +566,7 @@ bunx wrangler d1 execute NEWSLETTER_DB --remote --command "SELECT email, created
 # Export active subscribers to CSV (production)
 curl --fail --show-error \
   -H "Authorization: Bearer <NEWSLETTER_ADMIN_TOKEN>" \
-  https://your-domain.com/api/newsletter/admin/subscribers.csv \
+  https://example.com/api/newsletter/admin/subscribers.csv \
   --output newsletter-subscribers.csv
 ```
 

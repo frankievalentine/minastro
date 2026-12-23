@@ -268,7 +268,7 @@
               "_key": "welcome-intro",
               "style": "normal",
               "children": [
-                { "_type": "span", "_key": "welcome-intro-1", "text": "This template starts with EmDash as its only content source. Everything you read here is stored in your D1 database and rendered by Astro on Cloudflare Workers. Open the admin at " },
+                { "_type": "span", "_key": "welcome-intro-1", "text": "This theme starts with EmDash as its only content source. Everything you read here is stored in your D1 database and rendered by Astro on Cloudflare Workers. Open the admin at " },
                 { "_type": "span", "_key": "welcome-intro-2", "text": "/_emdash/admin", "marks": ["code"] },
                 { "_type": "span", "_key": "welcome-intro-3", "text": " to edit this post, then make it your own." }
               ],

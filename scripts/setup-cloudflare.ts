@@ -574,9 +574,9 @@ async function resolveNewsletter(
     newFeature: !newsletterBinding,
     databaseName: typeof newsletterBinding?.database_name === "string" ? newsletterBinding.database_name : `${workerName}-newsletter`,
     databaseId: typeof newsletterBinding?.database_id === "string" && newsletterBinding.database_id !== D1_PLACEHOLDER ? newsletterBinding.database_id : undefined,
-    senderAddress: emailAddress(!senderCandidate || senderCandidate === "newsletter@your-domain.com" ? await runtime.prompt("Newsletter sender address (at your onboarded Email Sending domain): ") : senderCandidate),
+    senderAddress: emailAddress(!senderCandidate || senderCandidate === "newsletter@example.com" ? await runtime.prompt("Newsletter sender address (at your onboarded Email Sending domain): ") : senderCandidate),
     turnstileSiteKey: textConfigValue(siteSource, "turnstileSiteKey") || (await runtime.prompt("Turnstile site key: ")).trim(),
-    expectedHostname: hostname(!hostnameCandidate || hostnameCandidate === "your-domain.com" ? await runtime.prompt("Turnstile hostname: ") : hostnameCandidate),
+    expectedHostname: hostname(!hostnameCandidate || hostnameCandidate === "example.com" ? await runtime.prompt("Turnstile hostname: ") : hostnameCandidate),
     consentVersion: textConfigValue(siteSource, "consentVersion") || "1.0",
     rateLimitNamespaceId: (() => {
       const rate = bindingEntry(config, "ratelimits", "name", "NEWSLETTER_SUBSCRIBE_LIMITER");
@@ -952,7 +952,7 @@ async function updateNewsletterSite(runtime: SetupRuntime, plan: Plan, path: str
     const match = block.match(pattern);
     if (!match) throw new Error(`Could not reconcile newsletter.${property}.`);
     const existing = match[2].replace(/^"|"$/g, "");
-    const placeholders = property === "turnstileSiteKey" ? [""] : property === "senderAddress" ? ["newsletter@your-domain.com"] : property === "expectedHostname" ? ["your-domain.com"] : property === "consentVersion" ? ["1.0"] : ["false"];
+    const placeholders = property === "turnstileSiteKey" ? [""] : property === "senderAddress" ? ["newsletter@example.com"] : property === "expectedHostname" ? ["example.com"] : property === "consentVersion" ? ["1.0"] : ["false"];
     if (existing !== String(value) && !placeholders.includes(existing) && property !== "enabled") throw new Error(`newsletter.${property} conflicts with the approved plan.`);
     const replacement = `$1${typeof value === "boolean" ? value : JSON.stringify(value)}`;
     if (match[0] !== match[0].replace(pattern, replacement)) changed = true;

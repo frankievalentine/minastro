@@ -1,7 +1,7 @@
 # Analytics
 
 Cloudflare Web Analytics is the recommended default for production sites
-deployed from this template. It needs no script tag, token, or Worker binding in
+deployed from this theme. It needs no script tag, token, or Worker binding in
 the repository: you enable it in the Cloudflare dashboard once the site is live
 on its custom domain, and Cloudflare injects the beacon into your responses. The
 beacon loads from `static.cloudflareinsights.com` and posts measurements to your
@@ -13,7 +13,7 @@ After the site responds on its final HTTPS hostname:
 
 1. In the Cloudflare dashboard for the zone that owns your hostname, open **Web
    Analytics** and add the site. This is the proxied-hostname flow; it requires
-   the hostname to be proxied through Cloudflare, which is how this template
+   the hostname to be proxied through Cloudflare, which is how this theme
    attaches its custom domain.
 2. Verify it is live rather than assuming. Load a public page and check the
    network panel for the beacon script, then navigate within the site or hide
@@ -34,7 +34,7 @@ script: that only produces duplicate tracking.
 ## Use another provider, or none
 
 - **Another provider:** set `analytics.enabled: true` with its `url`, and set
-  `domain` only if the provider reads a `data-domain` attribute. The template
+  `domain` only if the provider reads a `data-domain` attribute. The theme
   loads it through the Partytown `text/partytown` script in
   `src/layouts/Layout.astro`, so it stays off the main thread. Provider snippets
   that need more than a script `src` plus `data-domain` (extra inline config, a
