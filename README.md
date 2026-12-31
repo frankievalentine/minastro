@@ -1,3 +1,5 @@
+<img src="images/banner.png" alt="minastro: a personal-site theme for Astro and EmDash." width="1280">
+
 # minastro
 
 <a href="https://minastro.pages.dev">
